@@ -451,7 +451,7 @@
           name="wentWell"
           rows="5"
           placeholder="Notes..."
-          class="lined-textarea print-textarea-sm w-full min-h-[9.5rem] text-sm text-[#1a1523] border-0 outline-none focus:ring-0 resize-y"
+          class="bg-white leading-relaxed py-1 print-textarea-sm w-full min-h-[9.5rem] text-sm text-[#1a1523] border-0 outline-none focus:ring-0 resize-y"
         ></textarea>
       </section>
 
@@ -466,7 +466,7 @@
           name="doDifferently"
           rows="5"
           placeholder="Notes..."
-          class="lined-textarea print-textarea-sm w-full min-h-[9.5rem] text-sm text-[#1a1523] border-0 outline-none focus:ring-0 resize-y"
+          class="bg-white leading-relaxed py-1 print-textarea-sm w-full min-h-[9.5rem] text-sm text-[#1a1523] border-0 outline-none focus:ring-0 resize-y"
         ></textarea>
       </section>
 
@@ -517,17 +517,6 @@
         </button>
         <button
           type="button"
-          id="btnCopy"
-          class="px-4 py-2.5 rounded-lg text-sm font-semibold text-xray-primary bg-xray-lavender hover:bg-[#e2dbf4] border border-xray-border transition inline-flex items-center gap-2 cursor-pointer"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-          </svg>
-          Copy Summary
-        </button>
-        <button
-          type="button"
           id="btnPrint"
           class="px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-xray-primary hover:bg-xray-primaryHover shadow-sm transition inline-flex items-center gap-2 cursor-pointer"
         >
@@ -560,7 +549,7 @@
 
   <!-- Toast Notification -->
   <div id="toast" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 bg-xray-primary text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg">
-    Summary copied to clipboard
+    Form cleared
   </div>
 
   <script>
@@ -717,75 +706,6 @@
           document.getElementById('date').valueAsDate = new Date();
         }
       }
-
-      function buildSummaryText() {
-        const d = getFormData();
-        const ratingLabel = (val) => {
-          if (val === 'E') return 'E (Effective)';
-          if (val === 'P') return 'P (Partial)';
-          if (val === 'D') return 'D (Did not demonstrate)';
-          return '—';
-        };
-
-        const lines = [
-          'X-RAY | OBSERVATION + COACHING',
-          '========================================',
-          '',
-          'OBSERVATION DETAILS',
-          `• Leader: ${d.leader || '—'}`,
-          `• RSC: ${d.rsc || '—'}`,
-          `• Date: ${d.date || '—'}`,
-          `• Customer Type: ${d.customerType || '—'}`,
-          `• Visit Reason: ${d.visitReason || '—'}`,
-          `• Opportunity Metric: ${d.opportunityMetric || '—'}`,
-          `• Behavior to Observe: ${d.behaviorToObserve || '—'}`,
-          `• Metric/opportunity identified before or immediately after observation: ${d.metricIdentified ? 'Yes' : 'No'}`,
-          '',
-          'KEY EXPECTATIONS OBSERVED',
-          d.expectations.length ? d.expectations.map((item) => `• [x] ${item}`).join('\n') : '• None checked',
-          '',
-          'GREAT EXPERIENCE RATING',
-          `• G - Greet:   ${ratingLabel(d.ratings.Greet)}`,
-          `• R - Relate:  ${ratingLabel(d.ratings.Relate)}`,
-          `• E - Explore: ${ratingLabel(d.ratings.Explore)}`,
-          `• A - Act:     ${ratingLabel(d.ratings.Act)}`,
-          `• T - Thank:   ${ratingLabel(d.ratings.Thank)}`,
-          '',
-          'WHAT WENT WELL?',
-          d.wentWell || '—',
-          '',
-          'WHAT WOULD YOU DO DIFFERENTLY NEXT TIME?',
-          d.doDifferently || '—',
-          '',
-          'SIGN-OFF & FOLLOW-UP',
-          `• RSC Initials: ${d.rscInitials || '—'}`,
-          `• Leader Initials: ${d.leaderInitials || '—'}`,
-          `• Follow-up Date: ${d.followUpDate || '—'}`,
-          `• Follow-up Plan: ${d.followUpPlan || '—'}`
-        ];
-
-        return lines.join('\n');
-      }
-
-      // Copy Summary button using document.execCommand for broad compatibility
-      document.getElementById('btnCopy').addEventListener('click', () => {
-        const text = buildSummaryText();
-        const helper = document.createElement('textarea');
-        helper.value = text;
-        helper.setAttribute('readonly', '');
-        helper.style.position = 'fixed';
-        helper.style.left = '-9999px';
-        document.body.appendChild(helper);
-        helper.select();
-        try {
-          document.execCommand('copy');
-          showToast('Summary copied to clipboard!');
-        } catch (err) {
-          showToast('Could not copy automatically.');
-        } finally {
-          document.body.removeChild(helper);
-        }
-      });
 
       // Print / Save as PDF
       document.getElementById('btnPrint').addEventListener('click', () => {
