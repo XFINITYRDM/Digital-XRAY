@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>X-RAY Observation + Coaching</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            xray: {
+              primary: '#2b0e6b',
+              primaryHover: '#220b56',
+              lavender: '#eeeaf7',
+              border: '#d6cde8',
+              line: '#a79fc0',
+              muted: '#5e5873'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f4f2f9;
+      color: #1a1523;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Crisp line-style inputs matching the printed sheet */
+    .line-input {
+      background: transparent;
+      border: 0;
+      border-bottom: 1.5px solid #a79fc0;
+      border-radius: 0;
+      padding: 0.2rem 0.25rem;
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .line-input:focus {
+      border-bottom-color: #2b0e6b;
+      background-color: #faf8ff;
+    }
+
+    /* Custom purple square checkboxes */
+    .xray-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 1.15rem;
+      height: 1.15rem;
+      border: 2px solid #2b0e6b;
+      border-radius: 0.2rem;
+      background-color: #ffffff;
+      cursor: pointer;
+      display: inline-grid;
+      place-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.12s ease, transform 0.08s ease;
+    }
+    .xray-checkbox:checked {
+      background-color: #2b0e6b;
+    }
+    .xray-checkbox:checked::after {
+      content: "";
+      width: 0.35rem;
+      height: 0.65rem;
+      border: solid #ffffff;
+      border-width: 0 2.2px 2.2px 0;
+      transform: rotate(42deg) translate(-0.5px, -0.5px);
+    }
+    .xray-checkbox:focus-visible {
+      outline: 2px solid #8b72c9;
+      outline-offset: 2px;
+    }
+
+    /* Rating radio buttons styled like crisp purple checkboxes */
+    .rating-radio-input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .rating-box {
+      width: 1.2rem;
+      height: 1.2rem;
+      border: 2px solid #2b0e6b;
+      border-radius: 0.2rem;
+      background-color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.12s ease, box-shadow 0.12s ease;
+    }
+    .rating-radio-input:checked + .rating-box {
+      background-color: #2b0e6b;
+    }
+    .rating-radio-input:checked + .rating-box::after {
+      content: "";
+      width: 0.35rem;
+      height: 0.65rem;
+      border: solid #ffffff;
+      border-width: 0 2.2px 2.2px 0;
+      transform: rotate(42deg) translate(-0.5px, -0.5px);
+    }
+    .rating-radio-input:focus-visible + .rating-box {
+      outline: 2px solid #8b72c9;
+      outline-offset: 2px;
+    }
+
+    /* Lined textarea aesthetic matching the sheet */
+    .lined-textarea {
+      background-color: #ffffff;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent,
+        transparent 1.9rem,
+        #e5e0f0 1.9rem,
+        #e5e0f0 calc(1.9rem + 1px)
+      );
+      line-height: 1.9rem;
+      padding-top: 0.15rem;
+      padding-bottom: 0.15rem;
+      background-attachment: local;
+    }
+
+    /* Print styles for crisp one-page PDF output */
+    @media print {
+      @page {
+        size: letter portrait;
+        margin: 0.32in;
+      }
+      body {
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .form-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+      }
+      .xray-banner {
+        background-color: #2b0e6b !important;
+        color: #ffffff !important;
+      }
+      .section-pill {
+        background-color: #eeeaf7 !important;
+        color: #2b0e6b !important;
+      }
+      .xray-checkbox:checked,
+      .rating-radio-input:checked + .rating-box {
+        background-color: #2b0e6b !important;
+      }
+      textarea {
+        resize: none !important;
+      }
+      .print-compact-gap {
+        margin-bottom: 0.75rem !important;
+      }
+      .print-textarea-sm {
+        min-height: 6.8rem !important;
+      }
+      .print-followup-ta {
+        min-height: 3.8rem !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen py-4 px-3 sm:py-8 sm:px-6 pb-24 sm:pb-12">
+
+  <!-- Main Printable Sheet Card -->
+  <main class="form-sheet max-w-[850px] mx-auto bg-white rounded-2xl shadow-xl border border-[#e3dcef] p-5 sm:p-8 md:p-10">
+
+    <!-- 1. Top Banner Header -->
+    <header class="xray-banner bg-xray-primary text-white rounded-xl px-5 py-4 sm:px-8 sm:py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-5 print-compact-gap">
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-none">X-RAY</h1>
+      <p class="text-sm sm:text-lg font-bold tracking-wide uppercase opacity-95">OBSERVATION + COACHING</p>
+    </header>
+
+    <form id="xrayForm" autocomplete="off" class="space-y-5 print:space-y-3">
+
+      <!-- 2. OBSERVATION DETAILS -->
+      <section aria-labelledby="heading-details" class="print-compact-gap">
+        <h2 id="heading-details" class="section-pill bg-xray-lavender text-xray-primary font-bold text-xs sm:text-sm tracking-wide uppercase rounded-lg px-4 py-2 mb-4">
+          OBSERVATION DETAILS
+        </h2>
+
+        <div class="space-y-3.5 px-1">
+          <!-- Row 1: Leader, RSC, Date -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 sm:gap-5 items-end">
+            <label class="sm:col-span-4 flex items-end gap-2">
+              <span class="font-bold text-sm text-[#1a1523] whitespace-nowrap">Leader:</span>
+              <input type="text" id="leader" name="leader" class="line-input w-full text-sm text-[#1a1523]" />
+            </label>
+            <label class="sm:col-span-4 flex items-end gap-2">
+              <span class="font-bold text-sm text-[#1a1523] whitespace-nowrap">RSC:</span>
+              <input type="text" id="rsc" name="rsc" class="line-input w-full text-sm text-[#1a1523]" />
+            </label>
+            <label class="sm:col-span-4 flex items-end gap-2">
+              <span class="font-bold text-sm text-[#1a1523] whitespace-nowrap">Date:</span>
+              <input type="date" id="date" name="date" class="line-input w-full text-sm text-[#1a1523]" />
+            </label>
+          </div>
+
+          <!-- Row 2: Customer Type & Visit Reason -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 md:gap-5 items-center pt-1">
+            <div class="md:col-span-6 flex flex-wrap items-center gap-x-6 gap-y-2.5">
+              <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                <input type="checkbox" id="customerNew" name="customerType" value="New customer" class="xray-checkbox customer-type-box" />
+                <span class="text-sm font-medium text-[#1a1523]">New customer</span>
+              </label>
+              <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                <input type="checkbox" id="customerExisting" name="customerType" value="Existing customer" class="xray-checkbox customer-type-box" />
+                <span class="text-sm font-medium text-[#1a1523]">Existing customer</span>
+              </label>
+            </div>
+            <label class="md:col-span-6 flex items-end gap-2">
+              <span class="font-bold text-sm text-[#1a1523] whitespace-nowrap">Visit reason:</span>
+              <input type="text" id="visitReason" name="visitReason" class="line-input w-full text-sm text-[#1a1523]" />
+            </label>
+          </div>
+
+          <!-- Row 3: Opportunity metric -->
+          <label class="flex flex-col sm:flex-row sm:items-end gap-1 sm:gap-2">
+            <span class="font-bold text-sm text-[#1a1523] whitespace-nowrap">Opportunity metric:</span>
+            <input type="text" id="opportunityMetric" name="opportunityMetric" class="line-input w-full text-sm text-[#1a1523]" />
+          </label>
+
+          <!-- Row 4: Behavior to observe -->
+          <label class="flex flex-col sm:flex-row sm:items-end gap-1 sm:gap-2">
+            <span class="font-bold text-sm text-[#1a1523] whitespace-nowrap">Behavior to observe:</span>
+            <input type="text" id="behaviorToObserve" name="behaviorToObserve" class="line-input w-full text-sm text-[#1a1523]" />
+          </label>
+
+          <!-- Row 5: Metric/opportunity checkbox -->
+          <div class="pt-1">
+            <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+              <input type="checkbox" id="metricIdentified" name="metricIdentified" class="xray-checkbox" />
+              <span class="text-sm font-medium text-[#1a1523]">Metric/opportunity identified before or immediately after observation</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. KEY EXPECTATIONS OBSERVED -->
+      <section aria-labelledby="heading-expectations" class="print-compact-gap">
+        <h2 id="heading-expectations" class="section-pill bg-xray-lavender text-xray-primary font-bold text-xs sm:text-sm tracking-wide uppercase rounded-lg px-4 py-2 mb-4">
+          KEY EXPECTATIONS OBSERVED
+        </h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-3.5 px-1">
+          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+            <input type="checkbox" name="expectations" value="Used T-Chart" class="xray-checkbox" />
+            <span class="text-sm text-[#1a1523]">Used T-Chart</span>
+          </label>
+          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+            <input type="checkbox" name="expectations" value="Completed account review" class="xray-checkbox" />
+            <span class="text-sm text-[#1a1523]">Completed account review</span>
+          </label>
+          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+            <input type="checkbox" name="expectations" value="Identified NGC opportunity" class="xray-checkbox" />
+            <span class="text-sm text-[#1a1523]">Identified NGC opportunity</span>
+          </label>
+          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+            <input type="checkbox" name="expectations" value="Current Mobile Carrier/#Lines" class="xray-checkbox" />
+            <span class="text-sm text-[#1a1523]">Current Mobile Carrier/#Lines</span>
+          </label>
+          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+            <input type="checkbox" name="expectations" value="Added product/service" class="xray-checkbox" />
+            <span class="text-sm text-[#1a1523]">Added product/service</span>
+          </label>
+          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+            <input type="checkbox" name="expectations" value="Invited questions/survey" class="xray-checkbox" />
+            <span class="text-sm text-[#1a1523]">Invited questions/survey</span>
+          </label>
+          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+            <input type="checkbox" name="expectations" value="Acknowledged membership" class="xray-checkbox" />
+            <span class="text-sm text-[#1a1523]">Acknowledged membership</span>
+          </label>
+          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+            <input type="checkbox" name="expectations" value="Recapped visit" class="xray-checkbox" />
+            <span class="text-sm text-[#1a1523]">Recapped visit</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- 4. GREAT EXPERIENCE RATING -->
+      <section aria-labelledby="heading-rating" class="print-compact-gap">
+        <h2 id="heading-rating" class="section-pill bg-xray-lavender text-xray-primary font-bold text-xs sm:text-sm tracking-wide uppercase rounded-lg px-4 py-2 mb-2.5">
+          GREAT EXPERIENCE RATING
+        </h2>
+
+        <div class="flex justify-end px-1 mb-3">
+          <p class="text-[11px] sm:text-xs font-medium text-xray-muted tracking-wide">
+            <span class="mr-3"><strong>E</strong> = Effective</span>
+            <span class="mr-3"><strong>P</strong> = Partial</span>
+            <span><strong>D</strong> = Did not demonstrate</span>
+          </p>
+        </div>
+
+        <div class="grid grid-cols-5 gap-2 sm:gap-3 px-1">
+          <!-- G Greet -->
+          <div class="flex flex-col gap-1.5 min-w-0">
+            <div class="flex items-baseline gap-1 sm:gap-1.5 whitespace-nowrap">
+              <span class="text-lg sm:text-2xl font-extrabold text-xray-primary leading-none">G</span>
+              <span class="text-[10px] sm:text-xs font-medium text-xray-muted">Greet</span>
+            </div>
+            <div class="flex flex-nowrap items-center gap-1.5 sm:gap-2.5" role="radiogroup" aria-label="Greet rating">
+              <label class="inline-flex items-center gap-0.5 sm:gap-1 cursor-pointer select-none">
+                <input type="radio" name="rating_greet" value="E" class="rating-radio-input" />
+                <span class="rating-box"></span>
+                <span class="text-[10px] sm:text-xs font-semibold text-[#1a1523]">E</span>
+              </label>
+              <label class="inline-flex items-center gap-0.5 sm:gap-1 cursor-pointer select-none">
+                <input type="radio" name="rating_greet" value="P" class="rating-radio-input" />
+                <span class="rating-box"></span>
+                <span class="text-[10px] sm:text-xs font-semibold text-[#1a1523]">P</span>
+              </label>
+              <label class="inline-flex items-center gap-0.5 sm:gap-1 cursor-pointer select-none">
+                <input type="radio" name="rating_greet" value="D" class="rating-radio-input" />
+                <span class="rating-box"></span>
+                <span class="text-[10px] sm:text-xs font-semibold text-[#1a1523]">D</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- R Relate -->
+          <div class="flex flex-col gap-1.5 min-w-0">
+            <div class="flex items-baseline gap-1 sm:gap-1.5 whitespace-nowrap">
+              <span class="text-lg sm:text-2xl font-extrabold text-xray-primary leading-none">R</span>
+              <span class="text-[10px] sm:text-xs font-medium text-xray-muted">Relate</span>
+            </div>
+            <div class="flex flex-nowrap items-center gap-1.5 sm:gap-2.5" role="radiogroup" aria-label="Relate rating">
+              <label class="inline-flex items-center gap-0.5 sm:gap-1 cursor-pointer select-none">
+                <input type="radio" name="rating_relate" value="E" class="rating-radio-input" />
+                <span class="rating-box"></span>
+                <span class="text-[10px] sm:text-xs font-semibold text-[#1a1523]">E</span>
+              </label>
+              <label class="inline-flex items-center gap-0.5 sm:gap-1 cursor-pointer select-none">
+                <input type="radio" name="rating_relate" value="P" class="rating-radio-input" />
+                <span class="rating-box"></span>
+                <span class="text-[10px] sm:text-xs font-semibold text-[#1a1523]">P</span>
+              </label>
+              <label class="inline-flex items-center gap-0.5 sm:gap-1 cursor-pointer select-none">
+                <input type="radio" name="rating_relate" value="D" class="rating-radio-input" />
+                <span class="rating-box"></span>
+                <span class="text-[10px] sm:text-xs font-semibold text-[#1a1523]">D</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- E Explore -->
+          <div class="flex flex-col gap-1.5 min-w-0">
+            <div class="flex items-baseline gap-1 sm:gap-1.5 whitespace-nowrap">
+              <span class="text-lg sm:text-2xl font-extrabold text-xray-primary leading-none">E</span>
+              <span class="text-[10px] sm:text-xs font-medium text-xray-muted">Explore</span>
+            </div>
+            <div class="flex flex-nowrap items-center gap-1.5 sm:gap-2.5" role="radiogroup" aria-label="Explore rating">
+              <label class="inline-flex items-center gap-0.5 sm:gap-1 cursor-pointer select-none">
+                <input type="radio" name="rating_explore" value="E" class="rating-radio-input" />
+                <span class="rating-box"></span>
+                <span class="text-[10px] sm:text-xs font-semibold text-[#1a1523]">E</span>
+              </label>
+              <label class="inline-flex items-center gap-0.5 sm:gap-1 cursor-pointer select-none">
+                <input type="radio" name="rating_explore" value="P" class="rating-radio-input" />
+                <span class="rating-box"></span>
+                <span class="text-[10px] sm:text-xs font-semibold text-[#1a1523]">P</span>
+              </label>
+              <label class="inline-flex items-center gap-0.5 sm:gap-1 cursor-pointer select-none">
+                <input type="radio" name="rating_explore" value="D" class="rating-radio-input" />
+                <span class="rating-box"></span>
+                <span class="text-[10px] sm:text-xs font-semibold text-[#1a1523]">D</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- A Act -->
+          <div class="flex flex-col gap-1.5 min-w-0">
+            <div class="flex items-baseline gap-1 sm:gap-1.5 whitespace-nowrap">
+              <span class="text-lg sm:text-2xl font-extrabold text-xray-primary leading-none">A</span>
+              <span class="text-[10px] sm:text-xs font-medium text-xray-muted">Act</span>
+            </div>
+            <div class="flex flex-nowrap items-center gap-1.5 sm:gap-2.5" role="radiogroup" aria-label="Act rating">
+              <label class="inline-flex items-center gap-0.5 sm:gap-1 cursor-pointer select-none">
+                <input type="radio" name="rating_act" value="E" class="rating-radio-input" />
+                <span class="rating-box"></span>
+                <span class="text-[10px] sm:text-xs font-semibold text-[#1a1523]">E</span>
+              </label>
+              <label class="inline-flex items-center gap-0.5 sm:gap-1 cursor-pointer select-none">
+                <input type="radio" name="rating_act" value="P" class="rating-radio-input" />
+                <span class="rating-box"></span>
+                <span class="text-[10px] sm:text-xs font-semibold text-[#1a1523]">P</span>
+              </label>
+              <label class="inline-flex items-center gap-0.5 sm:gap-1 cursor-pointer select-none">
+                <input type="radio" name="rating_act" value="D" class="rating-radio-input" />
+                <span class="rating-box"></span>
+                <span class="text-[10px] sm:text-xs font-semibold text-[#1a1523]">D</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- T Thank -->
+          <div class="flex flex-col gap-1.5 min-w-0">
+            <div class="flex items-baseline gap-1 sm:gap-1.5 whitespace-nowrap">
+              <span class="text-lg sm:text-2xl font-extrabold text-xray-primary leading-none">T</span>
+              <span class="text-[10px] sm:text-xs font-medium text-xray-muted">Thank</span>
+            </div>
+            <div class="flex flex-nowrap items-center gap-1.5 sm:gap-2.5" role="radiogroup" aria-label="Thank rating">
+              <label class="inline-flex items-center gap-0.5 sm:gap-1 cursor-pointer select-none">
+                <input type="radio" name="rating_thank" value="E" class="rating-radio-input" />
+                <span class="rating-box"></span>
+                <span class="text-[10px] sm:text-xs font-semibold text-[#1a1523]">E</span>
+              </label>
+              <label class="inline-flex items-center gap-0.5 sm:gap-1 cursor-pointer select-none">
+                <input type="radio" name="rating_thank" value="P" class="rating-radio-input" />
+                <span class="rating-box"></span>
+                <span class="text-[10px] sm:text-xs font-semibold text-[#1a1523]">P</span>
+              </label>
+              <label class="inline-flex items-center gap-0.5 sm:gap-1 cursor-pointer select-none">
+                <input type="radio" name="rating_thank" value="D" class="rating-radio-input" />
+                <span class="rating-box"></span>
+                <span class="text-[10px] sm:text-xs font-semibold text-[#1a1523]">D</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. What went well? -->
+      <section class="border border-[#c5bcd8] rounded-xl p-4 sm:p-5 bg-white print-compact-gap">
+        <label for="wentWell" class="block">
+          <h3 class="text-base font-bold text-xray-primary leading-snug">What went well?</h3>
+          <p class="text-xs italic text-xray-muted mb-2">RSC to share what they felt went well.</p>
+        </label>
+        <textarea
+          id="wentWell"
+          name="wentWell"
+          rows="5"
+          placeholder="Notes..."
+          class="lined-textarea print-textarea-sm w-full min-h-[9.5rem] text-sm text-[#1a1523] border-0 outline-none focus:ring-0 resize-y"
+        ></textarea>
+      </section>
+
+      <!-- 6. What would you do differently next time? -->
+      <section class="border border-[#c5bcd8] rounded-xl p-4 sm:p-5 bg-white print-compact-gap">
+        <label for="doDifferently" class="block">
+          <h3 class="text-base font-bold text-xray-primary leading-snug">What would you do differently next time?</h3>
+          <p class="text-xs italic text-xray-muted mb-2">Name one or two specific actions to repeat, change, or add.</p>
+        </label>
+        <textarea
+          id="doDifferently"
+          name="doDifferently"
+          rows="5"
+          placeholder="Notes..."
+          class="lined-textarea print-textarea-sm w-full min-h-[9.5rem] text-sm text-[#1a1523] border-0 outline-none focus:ring-0 resize-y"
+        ></textarea>
+      </section>
+
+      <!-- 7. Sign-off & Follow-up Section -->
+      <section class="pt-1 space-y-4 px-1">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-5 items-end">
+          <label class="sm:col-span-4 flex items-end gap-2">
+            <span class="font-bold text-sm text-[#1a1523] whitespace-nowrap">RSC initials:</span>
+            <input type="text" id="rscInitials" name="rscInitials" maxlength="6" class="line-input w-full text-sm text-[#1a1523] uppercase" />
+          </label>
+          <label class="sm:col-span-4 flex items-end gap-2">
+            <span class="font-bold text-sm text-[#1a1523] whitespace-nowrap">Leader initials:</span>
+            <input type="text" id="leaderInitials" name="leaderInitials" maxlength="6" class="line-input w-full text-sm text-[#1a1523] uppercase" />
+          </label>
+          <label class="sm:col-span-4 flex items-end gap-2">
+            <span class="font-bold text-sm text-[#1a1523] whitespace-nowrap">Follow-up date:</span>
+            <input type="date" id="followUpDate" name="followUpDate" class="line-input w-full text-sm text-[#1a1523]" />
+          </label>
+        </div>
+
+        <div>
+          <label for="followUpPlan" class="font-bold text-sm text-xray-primary block mb-1">Follow-up plan:</label>
+          <textarea
+            id="followUpPlan"
+            name="followUpPlan"
+            rows="3"
+            placeholder="Outline next steps, coaching checkpoints, or goal date..."
+            class="lined-textarea print-followup-ta w-full min-h-[5.7rem] text-sm text-[#1a1523] border-0 outline-none focus:ring-0 resize-y"
+          ></textarea>
+        </div>
+      </section>
+    </form>
+
+    <!-- Bottom Action Bar (hidden when printing) -->
+    <div class="no-print mt-8 pt-5 border-t border-[#e7e2f2] flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div id="draftStatus" class="flex items-center gap-2 text-xs font-medium text-xray-muted">
+        <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span id="draftStatusText">Ready to fill out</span>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-2.5 w-full sm:w-auto">
+        <button
+          type="button"
+          id="btnClear"
+          class="px-4 py-2.5 rounded-lg text-sm font-semibold text-[#5b4b7a] bg-[#f3f0f9] hover:bg-[#e7e1f5] border border-[#dcd4ec] transition cursor-pointer"
+        >
+          Clear Form
+        </button>
+        <button
+          type="button"
+          id="btnCopy"
+          class="px-4 py-2.5 rounded-lg text-sm font-semibold text-xray-primary bg-xray-lavender hover:bg-[#e2dbf4] border border-xray-border transition inline-flex items-center gap-2 cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          Copy Summary
+        </button>
+        <button
+          type="button"
+          id="btnPrint"
+          class="px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-xray-primary hover:bg-xray-primaryHover shadow-sm transition inline-flex items-center gap-2 cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M6 9V2h12v7"></path>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          Print / Save as PDF
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Clear Form Confirmation Modal -->
+  <div id="confirmModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-[1px] p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-[#e3dcef]">
+      <h3 class="text-lg font-bold text-xray-primary mb-2">Clear this form?</h3>
+      <p class="text-sm text-xray-muted mb-5">This will erase all entered details and your saved draft. This action cannot be undone.</p>
+      <div class="flex items-center justify-end gap-2.5">
+        <button id="cancelClear" type="button" class="px-4 py-2 rounded-lg text-sm font-semibold text-[#5b4b7a] bg-[#f3f0f9] hover:bg-[#e7e1f5] transition cursor-pointer">
+          Cancel
+        </button>
+        <button id="confirmClear" type="button" class="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition cursor-pointer">
+          Yes, Clear Form
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 bg-xray-primary text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg">
+    Summary copied to clipboard
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'xray_observation_coaching_draft_v1';
+      const form = document.getElementById('xrayForm');
+      const draftStatusText = document.getElementById('draftStatusText');
+      const toast = document.getElementById('toast');
+      const confirmModal = document.getElementById('confirmModal');
+      let toastTimer = null;
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.remove('opacity-0', 'translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2400);
+      }
+
+      // Allow only one customer type checkbox selected at a time (or uncheck to leave blank)
+      document.querySelectorAll('.customer-type-box').forEach((box) => {
+        box.addEventListener('change', (e) => {
+          if (e.target.checked) {
+            document.querySelectorAll('.customer-type-box').forEach((other) => {
+              if (other !== e.target) other.checked = false;
+            });
+          }
+        });
+      });
+
+      // Allow clicking a selected radio button again to deselect it if desired
+      document.querySelectorAll('.rating-radio-input').forEach((radio) => {
+        radio.addEventListener('click', function () {
+          if (this.dataset.wasChecked === 'true') {
+            this.checked = false;
+            this.dataset.wasChecked = 'false';
+            saveDraft();
+          } else {
+            document.querySelectorAll(`input[name="${this.name}"]`).forEach((r) => {
+              r.dataset.wasChecked = 'false';
+            });
+            this.dataset.wasChecked = 'true';
+          }
+        });
+      });
+
+      function getFormData() {
+        const expectations = Array.from(document.querySelectorAll('input[name="expectations"]:checked')).map((el) => el.value);
+        const customerTypeEl = document.querySelector('input[name="customerType"]:checked');
+
+        return {
+          leader: document.getElementById('leader').value.trim(),
+          rsc: document.getElementById('rsc').value.trim(),
+          date: document.getElementById('date').value,
+          customerType: customerTypeEl ? customerTypeEl.value : '',
+          visitReason: document.getElementById('visitReason').value.trim(),
+          opportunityMetric: document.getElementById('opportunityMetric').value.trim(),
+          behaviorToObserve: document.getElementById('behaviorToObserve').value.trim(),
+          metricIdentified: document.getElementById('metricIdentified').checked,
+          expectations,
+          ratings: {
+            Greet: getRadioValue('rating_greet'),
+            Relate: getRadioValue('rating_relate'),
+            Explore: getRadioValue('rating_explore'),
+            Act: getRadioValue('rating_act'),
+            Thank: getRadioValue('rating_thank')
+          },
+          wentWell: document.getElementById('wentWell').value.trim(),
+          doDifferently: document.getElementById('doDifferently').value.trim(),
+          rscInitials: document.getElementById('rscInitials').value.trim().toUpperCase(),
+          leaderInitials: document.getElementById('leaderInitials').value.trim().toUpperCase(),
+          followUpDate: document.getElementById('followUpDate').value,
+          followUpPlan: document.getElementById('followUpPlan').value.trim()
+        };
+      }
+
+      function getRadioValue(name) {
+        const checked = document.querySelector(`input[name="${name}"]:checked`);
+        return checked ? checked.value : '';
+      }
+
+      function saveDraft() {
+        try {
+          const data = getFormData();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+          const now = new Date();
+          const timeStr = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+          draftStatusText.textContent = `Draft saved at ${timeStr}`;
+        } catch (err) {
+          draftStatusText.textContent = 'Auto-save unavailable';
+        }
+      }
+
+      function loadDraft() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            // Default today's date for convenience when blank
+            document.getElementById('date').valueAsDate = new Date();
+            return;
+          }
+          const data = JSON.parse(raw);
+
+          document.getElementById('leader').value = data.leader || '';
+          document.getElementById('rsc').value = data.rsc || '';
+          document.getElementById('date').value = data.date || '';
+          document.getElementById('visitReason').value = data.visitReason || '';
+          document.getElementById('opportunityMetric').value = data.opportunityMetric || '';
+          document.getElementById('behaviorToObserve').value = data.behaviorToObserve || '';
+          document.getElementById('metricIdentified').checked = !!data.metricIdentified;
+
+          if (data.customerType) {
+            const match = document.querySelector(`input[name="customerType"][value="${data.customerType}"]`);
+            if (match) match.checked = true;
+          }
+
+          if (Array.isArray(data.expectations)) {
+            document.querySelectorAll('input[name="expectations"]').forEach((box) => {
+              box.checked = data.expectations.includes(box.value);
+            });
+          }
+
+          if (data.ratings) {
+            const map = {
+              rating_greet: data.ratings.Greet,
+              rating_relate: data.ratings.Relate,
+              rating_explore: data.ratings.Explore,
+              rating_act: data.ratings.Act,
+              rating_thank: data.ratings.Thank
+            };
+            Object.entries(map).forEach(([name, val]) => {
+              if (val) {
+                const radio = document.querySelector(`input[name="${name}"][value="${val}"]`);
+                if (radio) {
+                  radio.checked = true;
+                  radio.dataset.wasChecked = 'true';
+                }
+              }
+            });
+          }
+
+          document.getElementById('wentWell').value = data.wentWell || '';
+          document.getElementById('doDifferently').value = data.doDifferently || '';
+          document.getElementById('rscInitials').value = data.rscInitials || '';
+          document.getElementById('leaderInitials').value = data.leaderInitials || '';
+          document.getElementById('followUpDate').value = data.followUpDate || '';
+          document.getElementById('followUpPlan').value = data.followUpPlan || '';
+
+          draftStatusText.textContent = 'Draft restored from previous session';
+        } catch (err) {
+          document.getElementById('date').valueAsDate = new Date();
+        }
+      }
+
+      function buildSummaryText() {
+        const d = getFormData();
+        const ratingLabel = (val) => {
+          if (val === 'E') return 'E (Effective)';
+          if (val === 'P') return 'P (Partial)';
+          if (val === 'D') return 'D (Did not demonstrate)';
+          return '—';
+        };
+
+        const lines = [
+          'X-RAY | OBSERVATION + COACHING',
+          '========================================',
+          '',
+          'OBSERVATION DETAILS',
+          `• Leader: ${d.leader || '—'}`,
+          `• RSC: ${d.rsc || '—'}`,
+          `• Date: ${d.date || '—'}`,
+          `• Customer Type: ${d.customerType || '—'}`,
+          `• Visit Reason: ${d.visitReason || '—'}`,
+          `• Opportunity Metric: ${d.opportunityMetric || '—'}`,
+          `• Behavior to Observe: ${d.behaviorToObserve || '—'}`,
+          `• Metric/opportunity identified before or immediately after observation: ${d.metricIdentified ? 'Yes' : 'No'}`,
+          '',
+          'KEY EXPECTATIONS OBSERVED',
+          d.expectations.length ? d.expectations.map((item) => `• [x] ${item}`).join('\n') : '• None checked',
+          '',
+          'GREAT EXPERIENCE RATING',
+          `• G - Greet:   ${ratingLabel(d.ratings.Greet)}`,
+          `• R - Relate:  ${ratingLabel(d.ratings.Relate)}`,
+          `• E - Explore: ${ratingLabel(d.ratings.Explore)}`,
+          `• A - Act:     ${ratingLabel(d.ratings.Act)}`,
+          `• T - Thank:   ${ratingLabel(d.ratings.Thank)}`,
+          '',
+          'WHAT WENT WELL?',
+          d.wentWell || '—',
+          '',
+          'WHAT WOULD YOU DO DIFFERENTLY NEXT TIME?',
+          d.doDifferently || '—',
+          '',
+          'SIGN-OFF & FOLLOW-UP',
+          `• RSC Initials: ${d.rscInitials || '—'}`,
+          `• Leader Initials: ${d.leaderInitials || '—'}`,
+          `• Follow-up Date: ${d.followUpDate || '—'}`,
+          `• Follow-up Plan: ${d.followUpPlan || '—'}`
+        ];
+
+        return lines.join('\n');
+      }
+
+      // Copy Summary button using document.execCommand for broad compatibility
+      document.getElementById('btnCopy').addEventListener('click', () => {
+        const text = buildSummaryText();
+        const helper = document.createElement('textarea');
+        helper.value = text;
+        helper.setAttribute('readonly', '');
+        helper.style.position = 'fixed';
+        helper.style.left = '-9999px';
+        document.body.appendChild(helper);
+        helper.select();
+        try {
+          document.execCommand('copy');
+          showToast('Summary copied to clipboard!');
+        } catch (err) {
+          showToast('Could not copy automatically.');
+        } finally {
+          document.body.removeChild(helper);
+        }
+      });
+
+      // Print / Save as PDF
+      document.getElementById('btnPrint').addEventListener('click', () => {
+        window.print();
+      });
+
+      // Clear Form modal handlers
+      document.getElementById('btnClear').addEventListener('click', () => {
+        confirmModal.classList.remove('hidden');
+        confirmModal.classList.add('flex');
+      });
+
+      document.getElementById('cancelClear').addEventListener('click', () => {
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+      });
+
+      confirmModal.addEventListener('click', (e) => {
+        if (e.target === confirmModal) {
+          confirmModal.classList.add('hidden');
+          confirmModal.classList.remove('flex');
+        }
+      });
+
+      document.getElementById('confirmClear').addEventListener('click', () => {
+        form.reset();
+        document.querySelectorAll('.rating-radio-input').forEach((r) => {
+          r.dataset.wasChecked = 'false';
+        });
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (err) {}
+        document.getElementById('date').valueAsDate = new Date();
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+        draftStatusText.textContent = 'Form cleared';
+        showToast('Form cleared');
+      });
+
+      // Auto-save on any input or change event
+      form.addEventListener('input', saveDraft);
+      form.addEventListener('change', saveDraft);
+
+      // Initialize draft on load
+      loadDraft();
+    })();
+  </script>
+</body>
+</html>
